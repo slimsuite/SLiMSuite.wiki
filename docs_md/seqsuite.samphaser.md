@@ -1,6 +1,6 @@
-#SAMPhaser Documentation 
+# SAMPhaser Documentation 
 
->```
+```
 # See below for name and description
 # Copyright (C) 2016 Richard J. Edwards <redwards@cabbagesofdoom.co.uk>
 #  
@@ -28,11 +28,11 @@ Last Edit:    30/06/17
 Copyright (C) 2016  Richard J. Edwards - See source code for GNU License Notice
 ```
 
-##Function:
+## Function:
 
 _Add summary of SAMPhaser function here. Details will be in docs below_
 
-##Commandline:
+## Commandline:
 
 _Check defaults then remove this message._
 
@@ -60,7 +60,7 @@ _Check defaults then remove this message._
     rgraphics=T/F       : Whether to generate PNG graphics using R. (Needs R installed and setup) [True]
     ### ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
 
-##History
+## History
     # 0.0.0 - Initial Compilation.
     # 0.1.0 - Updated SAMPhaser to be more memory efficient.
     # 0.2.0 - Added reading of sequence and generation of SNP-altered haplotype blocks.
@@ -73,10 +73,10 @@ _Check defaults then remove this message._
     # 0.4.4 - Modified mincut=X to adjust for samtools V1.12.0.
     # 0.4.5 - Updated for modified RJE_SAMTools output.
 
-##How SAMPhaser works
+## How SAMPhaser works
 
 
-##Running SAMPhaser
+## Running SAMPhaser
 
 The basic SAMPhaser run command needs a genome sequence (`seqin=FASFILE`) and pileup file (`pileup=FILE`):
 
@@ -277,7 +277,7 @@ The unzip process works by:
 
 SNPs are plotted in the frequency and colour of the track that is different from the Reference sequence. If both alleles are non-Reference, the combined frequency is plotted in the colour of Track C.
 
-
+```
                 if self.getBool('RGraphics'): self.report()
 
 
@@ -448,3 +448,4 @@ if __name__ == "__main__":      ### Call runMain
 #########################################################################################################################
 ### END OF SECTION IV                                                                                                   #
 #########################################################################################################################
+```
