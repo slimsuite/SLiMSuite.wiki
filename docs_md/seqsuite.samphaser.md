@@ -1,30 +1,11 @@
 # SAMPhaser Documentation 
 
-```
-# See below for name and description
-# Copyright (C) 2016 Richard J. Edwards <redwards@cabbagesofdoom.co.uk>
-#  
-# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License
-# as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
-# 
-# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
-# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License along with this program; if not, write to 
-# the Free Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-#
-# Author contact: <seqsuite@gmail.com> / School of Biotechnology and Biomolecular Sciences, UNSW, Sydney, Australia.
-#
-# To incorporate this module into your own programs, please see GNU Lesser General Public License disclaimer in rje.py
-```
-
 This is the draft documentation for:
 
 ```
-Module:       SAMPhaser
 Description:  Diploid chromosome phasing from SAMTools Pileup format.
-Version:      0.4.5
-Last Edit:    30/06/17
+Version:      0.8.0
+Last Edit:    12/10/18
 Copyright (C) 2016  Richard J. Edwards - See source code for GNU License Notice
 ```
 
@@ -34,8 +15,6 @@ _Add summary of SAMPhaser function here. Details will be in docs below_
 
 ## Commandline:
 
-_Check defaults then remove this message._
-
     ### ~ Input/Output options ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
     seqin=FASFILE   : Input genome to phase variants in []
     pileup=FILE     : Pileup file of reads against input genome. []
@@ -43,6 +22,9 @@ _Check defaults then remove this message._
     mincut=X        : Minimum read count for minor allele (proportion of QN if <1) for pileup parsing [0.1]
     absmincut=X     : Absolute minimum read count for minor allele (used if mincut<1) [2]
     indels=T/F      : Whether to include indels in "SNP" parsing [True]
+    snptableout=T/F : Output filtered alleles to SNP Table [False]
+    skiploci=LIST   : Optional list of loci (full names or accnum) to skip phasing []
+    phaseloci=LIST  : Optional list of loci (full names or accnum) to phase (will skip rest) []
     ### ~ Phasing options ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
     phasecut=X      : Minimum read count for minor allele for phasing (proportion of QN if <1) [0.25]
     absphasecut=X   : Absolute minimum read count for phasecut (used if phasecut<1) [5]
@@ -57,7 +39,9 @@ _Check defaults then remove this message._
     absunzipcut=X   : Absolute minimum read count for unzipcut (used if unzipcut<1) [3]
     minhapx=X       : Minimum mean coverage for haplotig [5]
     halfhap=T/F     : Whether to allow "half haplotigs" where one halpotig in a pair is removed by minhapx [True]
-    rgraphics=T/F       : Whether to generate PNG graphics using R. (Needs R installed and setup) [True]
+    splitzero=X     : Whether to split haplotigs at zero-coverage regions of X+ bp (-1 = no split) [100]
+    rgraphics=T/F   : Whether to generate PNG graphics using R. (Needs R installed and setup) [True]
+    poordepth=T/F   : Whether to include reads with poor track probability in haplotig depth plots (random track) [False]
     ### ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
 
 ## History
@@ -72,9 +56,16 @@ _Check defaults then remove this message._
     # 0.4.3 - Fixed bug introduced by adding depthplot code. Fixed phaseindels bug. (Wasn't working!)
     # 0.4.4 - Modified mincut=X to adjust for samtools V1.12.0.
     # 0.4.5 - Updated for modified RJE_SAMTools output.
-
+    # 0.4.6 - splitzero=X : Whether to split haplotigs at zero-coverage regions of X+ bp (-1 = no split) [100]
+    # 0.5.0 - snptable=T/F    : Output filtered alleles to SNP Table [False]
+    # 0.6.0 - Converted haplotig naming to be consistent for PAGSAT generation. Updated for rje_samtools v1.21.1.
+    # 0.7.0 - Added skiploci=LIST and phaseloci=LIST  : Optional list of loci to skip phasing []
+    # 0.8.0 - poordepth=T/F   : Whether to include reads with poor track probability in haplotig depth plots (random track) [False]
+    
 ## How SAMPhaser works
 
+
+**NOTE:** This documentation is in development. Please report any anomalies.
 
 ## Running SAMPhaser
 
@@ -95,9 +86,7 @@ SAMPhaser then runs 4 main phases:
 <a name="input"></a>
 ### SAMPhaser input
 
-**Genome fasta file.** This should be in standard fasta format.
-
-_Check for SAMPhaser-specific needs._
+**Genome fasta file.** This should be in standard fasta format. Most naming formats should work, but use [SLiMSuite format](http://slimsuite.blogspot.com/2015/10/file-format-fasta-seqfile-fasfile.html) for best results.
 
 **Pileup file.** This should have reads mapped again the genome file given. Example commands to generate this file are given in the **Pileup parsing** section.
 
@@ -109,37 +98,64 @@ If the `*.blocks.tdt` output file is found, SAMPhaser will load this and skip st
 Pileup parsing by `rje_samtools` generates the following outputs:
 
 * `*.rid.tdt` = A table of individual read start/stop positions. (**NOTE:** SAMPhaser expects this to have been generated from the sorted pileup file. If you have previously generated this from an unsorted SAM file, you may need to delete it so that it is remad.
+
+            RID	Locus	Start	End
+            176	chrI_YEAST__BK006935	61	351
+            ...
+
 * `*.Q30.10.snponly.bFiT.tdt` = A table of SNP frequencies. This suffix is generated by default settings. The `QX.N.` part is from the `rje_samtools` settings `qcut=X` and `minqn=X`. `bXiX` marks whether `biallelic=T/F` and `indels=T/F`.
 
-_Update to include some example output:_
-
-            #==> S288C-ISH.chrI.Q30.10.tdt <==
-            #Locus	Pos	Ref	N	QN	Seq	Dep	RID
-            #chrI_YEAST__BK006935	26	A	148	148	A:107|C:2	0.74	A:2,3,6,7,8,9,10,12,14,15,17,18,19,20,21,22,23,25,28,29,30,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,68,70,71,73,75,76,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,98,99,100,102,103,104,106,108,110,112,116,117,119,120,121,123,124,125,128,129,131,132,135,136,137,138,140,142,146,147,148|C:78,127
-            #
-            #==> S288C-ISH.chrI.QC.tdt <==
-            #Qual	Count
-            #1	0
-            #
-            #==> S288C-ISH.chrI.rid.tdt <==
-            #RID	Locus	Start	End
-            #chrI_YEAST__BK006935	176	61	351
+            Locus	Pos	Ref	N	QN	Seq	Dep	RID
+            chrI_YEAST__BK006935	26	A	148	148	A:107|C:2	0.74	A:2,3,6,7,8,9,10,12,14,15,17,18,19,20,21,22,23,25,28,29,30,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,68,70,71,73,75,76,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,98,99,100,102,103,104,106,108,110,112,116,117,119,120,121,123,124,125,128,129,131,132,135,136,137,138,140,142,146,147,148|C:78,127
+            ...
 
 SAMPhaser then generates the following additional output files. By default, file prefixes match that of `pileup=FILE`. This is over-ridden with `basefile=X`, which will also set the logfile name unless `log=X` is also used.
 
-_!Add output here!_
+* `*.snp.tdt` = A table of the phased SNPs and their read/block assignments.
 
-* # Load/use data from the *.blocks.tdt output
-            #Locus	Block	Track	Start	End	HapStart	HapEnd	SNP
-            #chrXII_YEAST__BK006945	1	A	1	468925	176	450984	176:G|11572:G|11993:C|13147:G|13381:G|13486:A|13571:...
+        Locus	Pos	Ref	N	QN	Seq	Dep	V1	R1	A1	V2	R2	A2	Block
 
-* `*.haplotigs.tdt`
+* `*.haprid.tdt` = A table of phased reads and their SNPs.
 
-            #i# Use RID assignments from *.haprid.tdt
-            #># RID     Locus   Start   End     Block   Track   pTrack  SNP
-            #># 1       chrI_YEAST__BK006935    1       12483   15      B       0.997237569061  119:G|530:G|929:C|1263:T|1645:A|1779:T|2068:A|2137:A|2207:G|2295:C|2377:A|3049:T|3279:A|3518:A|4508:C|4696:A|4907:G|5446:T|5811:C|6645:A|6785:G|6972:A|11676:A|11732:A|11835:G|11997:A
+       RID	Locus	Start	End	Block	Track	pTrack	SNP
 
-* `*.'%s.haplotigs.fas' % self.baseFile()` = Phased and unzipped haplotig sequences
+* `*.hapsnp.tdt` = An updated table of the phased SNPs and their phasing.
+
+       Locus	Block	Pos	Ref	A	B	nA	nB	pA
+
+* `*.blocks.tdt` = A table of the parsed haplotype blocks and the SNP calls for each one.
+
+       Locus	Block	Track	Start	End	HapStart	HapEnd	SNP
+
+* `*.depthplot.tdt` = Read depths across the assembly, for plotting.
+
+       Locus	Pos	X
+
+* `*.coverage.tdt` = Coverage statistics for each locus (scaffold/contig).
+
+       Locus	Length	MeanX	MinX	MaxX	MedianX	Coverage
+
+* `*.haplotigs.tdt` = A table of each haplotig, with position, SNP and read counts.
+
+        Locus	Block	Track	Start	End	HapStart	HapEnd	Haplotig	HapAcc	nSNP	nRID	MeanX
+
+* `*.haplotigs.fas` = Fasta files of the phased and unzipped haplotigs.
+* `*.haplotigs.rid.tdt` = Table of reads assigned to each haplotig.
+
+        RID	Locus	Start	End	pTrack	Haplotig	HapAcc
+
+* `*.haplotigs.depthplot.tdt` = Read depths across the haplotigs, for plotting.
+
+        Locus	Pos	X
+
+* `*.haplotigs.coverage.tdt` = Coverage statistics for each haplotig.
+
+      Locus	Length	MeanX	MinX	MaxX	MedianX	Coverage
+
+* `*.samphaser.html` = Final SAMPhaser report. 
+* `*.samphaser.log` = Log of SAMPhaser processing.
+
+_**NOTE:** SAMPhaser is still under development. Example data and improved documentation will follow. Please contact the author in the meantime with questions._
 
 <a name="parsing"></a>
 ### Pileup Parsing
@@ -202,18 +218,7 @@ The next step is to resolve these draft blocks into the final haplotype blocks w
 
 2. The track block is defined by the extreme starts and ends of the mapped reads assigned to that track (`Start` and `End`). Each track will extend beyond each end of the phase block. Adjacent blocks will generally overlap in terms of read coverage and thus have overlapping ends, even though a lack of SNPs between them allows the phase blocks to merge.
 
-_Summarise output: detail in Output section._
-
-            riddb.saveToFile(filename='%s.haprid.tdt' % self.baseFile(),sfdict={'pTrack':3})
-
-            bdb.setFields(['Locus','Block','Track','Start','End','HapStart','HapEnd','SNP'])
-
-            snpdb.setFields(['Locus','Block','Pos','Ref','A','B','nA','nB','pA'])
-
-            snpdb.saveToFile(filename='%s.hapsnp.tdt' % self.baseFile(),sfdict={'pA':3})
-            bdb.saveToFile()
-
-
+Phasing information is output to `*.haprid.tdt` and `*.hapsnp.tdt` (see above).
 
 
 **snpA calculation.** This sets the probability of each allele in the SNP position under consideration being trackA, using:
@@ -270,182 +275,11 @@ The unzip process works by:
 
 7. Finally, the subsets of reads assigned to haplotypes are used to generate new haplotype-specific read depth data. If `rgraphics=T` these will also be plotted for each locus. Because not all reads can be confidently assigned to a phased track, the summed depth of `A`+`B` tracks may not reach the total read depth for a given part of the original contig. Note also that positions in these plots are relative to the original contig, not the haplotig sequences, which may be shortened due to deletions.
 
-**Planned update:** Due to structural variants and rearrangements, it is possible for one haplotig to completely lose coverage for large chunks. In future, there will be an option to split up these haplotigs on these regions.
+Due to structural variants and rearrangements, it is possible for one haplotig to completely lose coverage for large chunks. These will be split into multiple haplotigs, controlled by the `splitzero=X` setting, where `X` is the minumum length (bp) of a region of 0X coverage required to split a haplotig. Setting `splitzero=-1` will disable splitting.
 
 <a name="report"></a>
 ### HTML report generation
 
 SNPs are plotted in the frequency and colour of the track that is different from the Reference sequence. If both alleles are non-Reference, the combined frequency is plotted in the colour of Track C.
 
-```
-                if self.getBool('RGraphics'): self.report()
-
-
-#########################################################################################################################
-    def report(self):   ### Generates HTML reports of SAMPhaser haplotigs
-        '''Generates HTML reports of SAMPhaser haplotigs.'''
-        try:### ~ [0] Setup ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-            self.devLog('#RUN','report',debug=False)
-            db = self.db()
-            self.printLog('#~~#','## ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ SAMPhaser Report HTML ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ##')
-            ## ~ [0a] Setup file paths ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ##
-            hfile = '%s.report.html' % self.baseFile()
-            if rje.exists(hfile) and not self.force():
-                self.printLog('#HTML','HTML report found: %s' % hfile)
-                return True
-            # plotbase will point to files within the PAGSAT plots folder
-            basename = self.baseFile(strip_path=True)
-            plotbase = '%s.haplotigs.Plots/%s' % (self.baseFile(),basename)
-            ## ~ [0b] Check for required files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ##
-            #i# Not all files are listed but these should indicate that things have run correctly.
-            wanted = ['haplotigs.tdt']  # Summary delimited text file
-            for wext in wanted:
-                wfile = '%s.%s' % (self.baseFile(),wext)
-                if not os.path.exists(wfile): raise IOError('Cannot find %s!' % wfile)
-
-            #!# Edited to here #!#
-
-            ## ~ [0c] Setup HTML ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ##
-            #!# Consider making an HTML table where each entry is a section, with fields:
-            #!# |-- Section, Order, Link, LinkDesc, HTML
-            sectdata = {}   # Start with a secdata{Link, LinkDesc, HTML} dictionary that could become table.dict['Data']
-
-            #i# Each section should have a description in the desc dictionary and a corresponding <a name=""> xref.
-            sections = ['Contents','Summary Table','Haplotig Plots']
-            #i# links is a dictionary to link the TEXT description to ANAME when the latter is not just the first word of TEXT
-            links = {}
-            #i# desc is a dictionary of ANAME identifiers and the corresponding mouseover description (title="X")
-            #i# These are now laid out in order of appearance:
-            desc = {'contents':'Report contents and quick links',
-                    'summary':'Summary table of phased haplotigs',
-                    'haplotig':'Plots of haplotig read depth and SNPs against parent sequence'
-                    }
-            #i# hlink is HTML that can be repeated in each section.
-            #i# The link identifier should be used with <a name=""> at the start of the section.
-            hlink = ['<p>','Quick Links:']
-            for section in sections:
-                if section in links: link = links[section]
-                else: link = string.split(section)[0].lower()
-                hlink.append('~ <a href="#%s" title="%s">%s</a>' % (link,desc[link],section))
-                sectdata[section] = {'Link':link, 'LinkDesc':desc[link],
-                                     'LinkHTML':'<a href="#%s" title="%s">%s</a>' % (link,desc[link],section),
-                                     'HTML':[]}  # This will need to be joined at the end.
-            hlink += ['</p>','']
-            hlink = string.join(hlink,'\n')
-            #i# Elsewhere, a link to the top can be provided:
-            toplink = '[<a href="#head" title="Return to top of page">Top</a>]'
-
-            ## ~ [0d] Sort out sequence links and PNG files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ##
-            #i# Each locus gets its own <A NAME="Locus"> link subsection with its PNG file.
-            #i# These should be linked from the summary tables.
-            hapdb = db.copyTable(self.db('haplotigs',add=True,mainkeys=['Block','Track']),'HapSummary')
-            hapdb.dataFormat({'Block':'int','Start':'int','End':'int','HapStart':'int','HapEnd':'int','nSNP':'int','nRID':'int','MeanX':'num'})
-            hapdb.remakeKeys()
-            hapfields = hapdb.fields()
-            #># Locus	Block	Track	Start	End	HapStart	HapEnd	Haplotig	HapAcc	nSNP	nRID	MeanX
-            tdtitle = {'Locus':'Sequence/Locus Accession Number',
-                       'HapAcc':'Sequence name'}
-            # Replace certain field values with <a href="#xxx"> links to PNGs
-            # Use # for sorting the order
-            hapdb.addFields(['PNG','Link'])
-            for entry in hapdb.entries():
-                entry['PNG'] = '%s.haplotigs.%s.png' % (plotbase,entry['Locus'])
-                entry['Link'] = '<a href="#%s" title="%s">%s</a>' % (entry['Locus'],entry['Locus'],entry['Locus'])
-
-            ### ~ [1] ~ Contents ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-            #i# Report contents and quick links to sections
-            section = 'Contents'
-            if section in sections:
-                hbody = sectdata[section]['HTML']
-                hbody += ['<a name="%s"></a><h2 title="%s">%s %s</h2>' % (sectdata[section]['Link'],sectdata[section]['LinkDesc'],basename,section),hlink,'']
-
-            ### ~ [2] ~ Summary Table ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-            #i# Summary table of assembly against reference chromosomes
-            section = 'Summary Table'
-            if section in sections:
-                hbody = sectdata[section]['HTML']
-                hbody += ['<a name="%s"></a><h2 title="%s">%s %s</h2>' % (sectdata[section]['Link'],sectdata[section]['LinkDesc'],basename,section),hlink,'']
-                htxt = '''
-                <p>SAMPhaser haplotig phasing summary. Locus names link to read depth/SNP plots.</p>
-                '''
-                hbody.append(htxt)
-                for entry in hapdb.entries(): [entry['Locus'],entry['Link']] = [entry['Link'],entry['Locus']]
-                hbody.append(rje_html.dbTableToHTML(hapdb,hapfields,tdtitles=tdtitle))  # Could modify CSS for tabid formatting?
-                for entry in hapdb.entries(): [entry['Locus'],entry['Link']] = [entry['Link'],entry['Locus']]
-
-            ### ~ [3] ~ Haplotig Plots ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-            #i# Summary plot of assembly against reference chromosomes
-            section = 'Haplotig Plots'
-            plotlink = '%s [<a href="#haplotig" title="Haplotig Plots">Haplotig Plots</a>]' % toplink
-            if section in sections:
-                hbody = sectdata[section]['HTML']
-                hbody += ['<a name="%s"></a><h2 title="%s">%s %s</h2>' % (sectdata[section]['Link'],sectdata[section]['LinkDesc'],basename,section),hlink,'']
-                loci = []
-                for ekey in hapdb.dataKeys():
-                    entry = hapdb.data(ekey)
-                    if entry['Locus'] in loci: continue
-                    loci.append(entry['Locus'])
-                    lkeys = hapdb.index('Locus')[entry['Locus']]
-                    hbody.append('<hr width="80%%"><a name="%s"></a><h3 title="%s">%s ~ %s</h3>' % (entry['Locus'],entry['Locus'],entry['Locus'],plotlink))
-                    pngfile = entry['PNG']
-                    hbody.append(rje_html.dbTableToHTML(hapdb,hapfields,datakeys=lkeys,tabwidth=1050,tdtitles=tdtitle))
-                    hbody.append('<p><code>%s</code></p>' % pngfile)
-                    hbody.append('<a href="%s"><img src="%s" width="100%%" title="%s"></a>' % (pngfile,pngfile,'%s haplotigs read depth plot' % entry['Locus']))
-
-            ### ~ [X] Output HTML ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-            html = rje_html.HTML(self.log,self.cmd_list)    #!# Add default css here. (Put in SLiMSuite? Or Plots/?)
-            if rje.exists(hfile) and not self.force() and not assembly:
-                self.printLog('#HTML','HTML report found: %s' % hfile)
-            else:
-                HTML = open(hfile,'w')
-                HTML.write(html.htmlHead(title=basename,tabber=False,frontpage=True,keywords=[],redirect='',refresh=0))
-                HTML.write('<a name="head"><h1>%s SAMPhaser Report</h1></a>\n\n' % basename)
-                HTML.write(rje_html.progStartHTML(self))
-                for section in sections: HTML.write(string.join(sectdata[section]['HTML'],'\n'))
-                HTML.write(html.htmlTail(tabber=False))
-                HTML.close()
-                self.printLog('#HTML','HTML report output: %s' % hfile)
-            return sectdata
-        except: self.errorLog('%s.report error' % self.prog()); return False
-#########################################################################################################################
-### End of SECTION II: SAMPhaser Class                                                                                  #
-#########################################################################################################################
-
-                                                    ### ~ ### ~ ###
-
-#########################################################################################################################
-### SECTION III: MODULE METHODS                                                                                         #
-#########################################################################################################################
-
-#########################################################################################################################
-### END OF SECTION III                                                                                                  #
-#########################################################################################################################
-
-                                                    ### ~ ### ~ ###
-
-#########################################################################################################################
-### SECTION IV: MAIN PROGRAM                                                                                            #
-#########################################################################################################################
-def runMain():
-    ### ~ [1] ~ Basic Setup of Program  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-    try: (info,out,mainlog,cmd_list) = setupProgram()
-    except SystemExit: return  
-    except: print 'Unexpected error during program setup:', sys.exc_info()[0]; return
-    
-    ### ~ [2] ~ Rest of Functionality... ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-    try: SAMPhaser(mainlog,cmd_list).run()
-
-    ### ~ [3] ~ End ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
-    except SystemExit: return  # Fork exit etc.
-    except KeyboardInterrupt: mainlog.errorLog('User terminated.')
-    except: mainlog.errorLog('Fatal error in main %s run.' % info.program)
-    mainlog.endLog(info)
-#########################################################################################################################
-if __name__ == "__main__":      ### Call runMain 
-    try: runMain()
-    except: print 'Cataclysmic run error:', sys.exc_info()[0]
-    sys.exit()
-#########################################################################################################################
-### END OF SECTION IV                                                                                                   #
-#########################################################################################################################
-```
+_Details of the report will be added here._
