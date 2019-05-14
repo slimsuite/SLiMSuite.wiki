@@ -112,7 +112,7 @@ are ignored; for this reason, it is important to re-map reads and correct the fi
 
 The basic SAMPhaser run command needs a genome sequence (`seqin=FASFILE`) and pileup file (`pileup=FILE`):
 
-    python ~/slimsuite/dev/samphaser.py -seqin <genome.fasta> -pileup <genome.pileup>
+    python ~/slimsuite/tools/samphaser.py -seqin <genome.fasta> -pileup <genome.pileup>
 
 SAMPhaser then runs 4 main phases:
 
