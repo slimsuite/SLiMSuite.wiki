@@ -2,6 +2,9 @@
 
 ## PPI SLiM prediction
 
+These protocols make use of example data that can be found on OSF at [DOI 10.17605/OSF.IO/8DTQ5](https://osf.io/8dtq5/).
+
+
 **Step 1: Extract PPI partners**
 
 This can be done using the [PINGU server](http://rest.slimsuite.unsw.edu.au/pingu) and one of the PPI datasets on the server. For this example, yeast PPI data from the [APID database](http://apid.dep.usal.es/) will be used, along with the yeast PCNA orthologue POL30:
