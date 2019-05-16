@@ -2,10 +2,13 @@
 
 ## PPI SLiM prediction
 
-These protocols make use of example data that can be found on OSF at [DOI 10.17605/OSF.IO/8DTQ5](https://osf.io/8dtq5/).
+These protocols make use of [example data](./ExampleData) that can be found on OSF at [DOI 10.17605/OSF.IO/8DTQ5][OSF].
 
+[OSF]: https://osf.io/8dtq5/
 
-**Step 1: Extract PPI partners**
+---
+
+### Protocol 1. Extract PPI partners
 
 This can be done using the [PINGU server](http://rest.slimsuite.unsw.edu.au/pingu) and one of the PPI datasets on the server. For this example, yeast PPI data from the [APID database](http://apid.dep.usal.es/) will be used, along with the yeast PCNA orthologue POL30:
 
@@ -13,7 +16,9 @@ This can be done using the [PINGU server](http://rest.slimsuite.unsw.edu.au/ping
   
 Example [JobID:19051500006](http://rest.slimsuite.unsw.edu.au/retrieve&jobid=19051500006)
 
-The `uniprot` output can then be used as input for SLiMSuite programs.
+The `uniprot` output can then be used as input for SLiMSuite programs (see below). This output is also provided in the SLiMSuite `data/` directory and [OSF data][OSF] as [`data/POL30.Scer.apid-hq.acc`](https://github.com/slimsuite/SLiMSuite/blob/master/data/POL30.Scer.apid-hq.acc).
+
+---
 
 **Step 2: SLiM prediction with disorder masking**
 
