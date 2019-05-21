@@ -2,7 +2,7 @@
 
 ## PPI SLiM prediction
 
-These protocols make use of [example data](./ExampleData) that can be found on OSF at [DOI 10.17605/OSF.IO/8DTQ5][OSF].
+These protocols make use of [example data](./ExampleData) that can be found on OSF (DOI:[10.17605/OSF.IO/8DTQ5][OSF]).
 
 [OSF]: https://osf.io/8dtq5/
 
@@ -20,7 +20,7 @@ The `uniprot` output can then be used as input for SLiMSuite programs (see below
 
 ---
 
-**Step 2: SLiM prediction with disorder masking**
+### Protocol 2: SLiM prediction with disorder masking
 
 The output of one REST program can be fed directly into the input of another. In this case, the Spoke Uniprot accession numbers will be used as input for [SLiMFinder](http://rest.slimsuite.unsw.edu.au/slimfinder):
 
