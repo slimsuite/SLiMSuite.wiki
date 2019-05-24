@@ -48,11 +48,11 @@ Example [JobID:19051500028](http://rest.slimsuite.unsw.edu.au/retrieve&jobid=190
 
 Chain B of `2OD8` is a 22 aa segment of P04819: region 32-53. This can be given to qslimfinder to further increase the sensitivity:
 
-    http://rest.slimsuite.unsw.edu.au/qslimfinder&seqin=jobid:19051500018:seqin&dismask=T&query=P04819&qregion=31,52
+    http://rest.slimsuite.unsw.edu.au/qslimfinder&seqin=jobid:19051500018:seqin&dismask=T&query=P04819&qregion=32,53
     
 Example [JobID:19051500029](http://rest.slimsuite.unsw.edu.au/retrieve&jobid=19051500029)
 
-**NOTE:** At the moment, the `qregion` setting is based on a 0 to Length-1 numbering.
+**NOTE:** The `qregion` setting has been updated and is now based on a 1 to Length numbering. Multiple regions can be give by separating with commas, e.g. `qregion=1,10,32,53` would keep region `1-10` and region `32-53`.
 
 
 
