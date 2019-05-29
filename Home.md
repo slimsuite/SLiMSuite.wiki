@@ -21,3 +21,4 @@ More information can be found at [the SLiMSuite Blog][2] and in the `docs/` fold
   - **[REST Server API](http://rest.slimsuite.unsw.edu.au/docs&page=API)**
 * **[Cookbook](./Cookbook)**
 * **[Glossary](./Glossary)**
+* **[Citing SLiMSuite](./Citations)**
