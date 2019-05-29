@@ -8,3 +8,12 @@ More information can be found at [the SLiMSuite Blog][2] and in the `docs/` fold
 
 [1]: http://www.slimsuite.unsw.edu.au
 [2]: http://slimsuite.blogspot.com.au
+
+---
+
+## Table of contents
+
+* **[Installation and setup](http://slimsuite.blogspot.com/2013/08/availability-installation-and-setup.html).**
+* **[Tools](./Tools).**
+* **[Cookbook](./Cookbook).**
+* **[Glossary](./Glossary).**
