@@ -1,18 +1,18 @@
-#REVERT: Retrovirus and Endogenous Viral Element Reconstruction Tool
+# REVERT: Retrovirus and Endogenous Viral Element Reconstruction Tool
 
 	Manual version: 0.8.1
 	Last Edit:    05/09/16
 
 > Copyright (C) 2015  Richard J. Edwards - See source code for GNU License Notice
 
-##Function:
+## Function:
 
 
 REVERT (the Retrovirus and Endogenous Viral Element Reconstruction Tool) is an automated utility for discovery candidate viruses and endogenous viral element (EVE) sequences in host genomes. (Transcriptome data, such as EST libraries, could also be used as input and REVERT should be able to retrieve expressed contemporary viruses too.)
 
 NOTE: Version 0.7.0 has reworked the pipeline slightly. Updated docs coming soon. (REST service output might also be temporarily affected.)
 
-##REVERT Analysis Pipeline:
+## REVERT Analysis Pipeline:
 1. A set of viral genomes is (downloaded to and) loaded from a genbank file, as determined by `virusgb=FILE/LIST`. This is then used to create a `*.full.fas` file of full-length genomes (for later mapping) and `*.prot.fas` file
        of proteins for initial searching against a fasta-format host genome, set by `genome=FILE`. The output basefile
        defaults to `virusgb.genome` but can be over-ruled by `basefile=FILE`. NB. A set of files can be set up for a
@@ -100,7 +100,7 @@ Commandline:
 
     ### ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ###
 
-###History
+### History
 
     # 0.0.0 - Initial Compilation.
     # 0.1.0 - Improved pickup of existing results.
@@ -120,7 +120,7 @@ Commandline:
     # 0.8.1 - Fixed virus genbank from ID file bug. (Need to re-check REST server.)
 
 
-###ToDO
+### ToDo
     # [Y] : Populate Module Docstring with basic info.
     # [Y] : Populate makeInfo() method with basic info.
     # [Y] : Add full description of program to module docstring.
@@ -146,8 +146,8 @@ Commandline:
     # [ ] : Look for genome file and abort earlier if missing.
     # [ ] : Add combined local hit tables to REST output.
 
-
-###REST Server Outputs
+ 
+### REST Server Outputs
 Add details here:
             self.dict['Output']['virusgb'] = 'VirusGB'
             self.dict['Output']['genome'] = 'Genome'
@@ -173,14 +173,14 @@ REVERT runs a batch mode, in which a number of virus and host genome files are s
 
 Details of the Batch Run Mode are given below.
 
-###Setup
+### Setup
 
-###Perform GABLAM search [self.gablamSearch()]
+### Perform GABLAM search [self.gablamSearch()]
 
-###Generate REVERT Summary files [self.revertSummary()]
+### Generate REVERT Summary files [self.revertSummary()]
 
 
-###Batch Run Mode
+### Batch Run Mode
 This performs a batch run of multiple input files. `vbatch=LIST` sets files of viral genomes (either accession numbers or genbank files), whicl `gbatch=LIST` sets the list of genome files. If a list is empty then `virusgb=FILE` or `genome=FILE` will be used as appropriate.
 
 Next the REST outputs are setup and the Database object for processing results.
@@ -200,13 +200,13 @@ The `revert` table of compiled virus vs genome data is setup next:
     
 Keys: `'VirusAcc','Genome'`
 
-####Setup viruses [self.setupViruses()]. *Add details.*
+#### Setup viruses [self.setupViruses()]. *Add details.*
 The `VBatch` list is now transformed into Genbank genome loci, which are used from now on. This allows data from `virusdir=PATH` to be reused and means that the virus batch list is now individual viruses. (Viruses can be in multiple input files without excessive running.)
 
-####Farm GABLAM [self.farmGABLAM()]
+#### Farm GABLAM [self.farmGABLAM()]
 If `farmgablam=X` is set, the pre-run GABLAM BLAST farming will be performed. *Add details.*
 
-####Run REVERT
+#### Run REVERT
 Each pair of virus and host genomes are now processed in turn.
 
 
